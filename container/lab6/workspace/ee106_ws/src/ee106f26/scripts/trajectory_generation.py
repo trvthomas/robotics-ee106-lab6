@@ -13,14 +13,14 @@ import time
 import threading
 
 class Controller:
-    def __init__(self, P=5.0, D=2.0, set_point=0):
+    def __init__(self, P=4.0, D=2.0, set_point=0):
         self.Kp = P
         self.Kd = D
         self.set_point = set_point # reference (desired value)
         self.previous_error = 0
 
     def update(self, current_value):
-        error = abs(self.set_point-current_value)
+        error = self.set_point-current_value
         P_term = self.Kp * error
         D_term =self.Kd * (error -self.previous_error)
         self.previous_error = error
@@ -77,8 +77,8 @@ class Turtlebot(Node):
         for i in range(0, (time_to_waypoint * 10)):
             t = i / 10
  
-            x_v = float((a_x[1] + 2 * a_x[2] * t + 3 * a_x[3] * (t**2)).item())
-            y_v = float((a_y[1] + 2 * a_y[2] * t + 3 * a_y[3] * (t**2)).item())
+            x_v = float((a_x[2] + 2 * a_x[1] * t + 3 * a_x[0] * (t**2)).item())
+            y_v = float((a_y[2] + 2 * a_y[1] * t + 3 * a_y[0] * (t**2)).item())
             
             controller1.setPoint(atan2(y_v, x_v))
             
@@ -87,10 +87,10 @@ class Turtlebot(Node):
             vel_twist.linear.x = (sqrt((x_v**2)+(y_v**2)))
             vel_twist.angular.z = controller1.update(self.pose.theta)
 
-            self.get_logger().info(f"--------{atan2(y_v, x_v)}--------{vel_twist.angular.z}---------------{current_waypoint}------------")
+            self.get_logger().info(f"--------------sqrt(self.pose.x---------------{current_waypoint}------------")
 
             self.vel_pub.publish(vel_twist)
-            time.sleep(0.1)
+            time.sleep(0.6)
 
         pass
 
