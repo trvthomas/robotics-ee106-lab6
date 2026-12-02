@@ -13,7 +13,7 @@ import time
 import threading
 
 class Controller:
-    def __init__(self, P=4.0, D=2.0, set_point=0):
+    def __init__(self, P=5.0, D=2.0, set_point=0):
         self.Kp = P
         self.Kd = D
         self.set_point = set_point # reference (desired value)
@@ -21,6 +21,13 @@ class Controller:
 
     def update(self, current_value):
         error = self.set_point-current_value
+        
+        if error > pi:
+            error -= 2 * pi
+            print(f"                     {error}                       ")
+        elif error < -pi:
+            error += 2 * pi
+            print(f"                     {error}                       ")
         P_term = self.Kp * error
         D_term =self.Kd * (error -self.previous_error)
         self.previous_error = error
@@ -87,7 +94,7 @@ class Turtlebot(Node):
             vel_twist.linear.x = (sqrt((x_v**2)+(y_v**2)))
             vel_twist.angular.z = controller1.update(self.pose.theta)
 
-            self.get_logger().info(f"--------------sqrt(self.pose.x---------------{current_waypoint}------------")
+            self.get_logger().info(f"-------angle difference{atan2(y_v, x_v) - self.pose.theta}-------{sqrt( ((self.pose.x-current_waypoint[0])**2) + ((self.pose.y-current_waypoint[1])**2) )}----------------{current_waypoint}------------")
 
             self.vel_pub.publish(vel_twist)
             time.sleep(0.6)
