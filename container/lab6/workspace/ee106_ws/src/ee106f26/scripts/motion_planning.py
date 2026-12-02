@@ -38,9 +38,7 @@ def get_path_from_A_star(start, goal, obstacles):
         
         # If the node is the goal node, return the path
         if current == goal:
-            #pending to return path
-            print("goal!")
-            print(nodes)
+            print(getOptimalPath(current))
             return 0
         
         node_neighbors = neighbors(current)
@@ -80,3 +78,13 @@ def get_path_from_A_star(start, goal, obstacles):
 def get_f(node):
     index_nodes_list = next((i for i, item in enumerate(nodes) if item["node"] == node), None)
     return nodes[index_nodes_list]["g"] + nodes[index_nodes_list]["h"]
+
+def getOptimalPath(goalNode):
+    path = []
+    while goalNode != "0":
+        path.append(goalNode)
+        item = next(x for x in nodes if x["node"] == goalNode)
+        goalNode = item["parent_node"]
+
+    path.reverse()
+    return path
